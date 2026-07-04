@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>СБР — Сервис бронирования ресурсов</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #f0f0f0;
+      color: #222;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      height: 420px;
+      background: url('https://images.unsplash.com/photo-1497366216548-37526070297c?w=1400&q=80') center/cover no-repeat;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+    }
+
+    .hero-brand {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      color: #fff;
+    }
+
+    .hero-icon {
+      font-size: 48px;
+      line-height: 1;
+    }
+
+    .hero-brand-name {
+      font-size: 52px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .hero-brand-sub {
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+
+    .hero-btns {
+      position: relative;
+      display: flex;
+      gap: 16px;
+    }
+
+    .hero-btn {
+      background: #fff;
+      color: #222;
+      border: none;
+      border-radius: 30px;
+      padding: 12px 36px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .hero-btn:hover { background: #e0e0e0; }
+
+    .hero-desc {
+      position: relative;
+      color: rgba(255,255,255,0.85);
+      font-size: 14px;
+      max-width: 520px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* ===== НАВИГАЦИЯ ===== */
+    .navbar {
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      padding: 0 32px;
+      height: 56px;
+      gap: 0;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-logo {
+      font-size: 22px;
+      margin-right: 40px;
+      color: #2d6a5f;
+      cursor: pointer;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 0;
+      flex: 1;
+    }
+
+    .nav-tab {
+      background: none;
+      border: none;
+      padding: 0 24px;
+      height: 56px;
+      font-size: 15px;
+      color: #555;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+
+    .nav-tab:hover { color: #2d6a5f; }
+
+    .nav-tab.active {
+      color: #2d6a5f;
+      border-bottom-color: #2d6a5f;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      position: relative;
+    }
+
+    .nav-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #ccc;
+      cursor: pointer;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    /* дропдаун профиля */
+    .profile-dropdown {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      border-radius: 10px;
+      padding: 16px;
+      width: 220px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      z-index: 100;
+    }
+
+    .profile-dropdown .name {
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .profile-dropdown .email {
+      font-size: 13px;
+      color: #888;
+      margin-bottom: 12px;
+    }
+
+    .logout-btn {
+      background: #2d6a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 16px;
+      width: 100%;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ===== ОСНОВНОЙ КОНТЕНТ ===== */
+    .main {
+      display: flex;
+      gap: 24px;
+      padding: 24px 32px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    /* ===== ЛЕВАЯ КОЛОНКА ===== */
+    .left-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* toolbar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px 12px;
+      flex: 1;
+      max-width: 220px;
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      width: 100%;
+      color: #333;
+    }
+
+    .search-box input::placeholder { color: #aaa; }
+
+    .sort-select {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .add-btn {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+    }
+
+    .add-btn:hover { background: #f5f5f5; }
+
+    /* ===== КАРТОЧКИ ЛЮДЕЙ ===== */
+    .people-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .person-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e8e8e8;
+    }
+
+    .person-photo {
+      width: 100%;
+      height: 100px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .person-photo-placeholder {
+      width: 100%;
+      height: 100px;
+      background: linear-gradient(135deg, #b0cec9, #2d6a5f);
+    }
+
+    .person-body {
+      padding: 12px;
+    }
+
+    .person-tag {
+      display: inline-block;
+      background: #e8f4f2;
+      color: #2d6a5f;
+      font-size: 11px;
+      border-radius: 4px;
+      padding: 2px 8px;
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .person-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .person-desc {
+      font-size: 12px;
+      color: #777;
+      line-height: 1.4;
+      margin-bottom: 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .person-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .invite-btn {
+      background: #2d6a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .invite-btn:hover { background: #245850; }
+
+    .details-btn {
+      background: none;
+      border: none;
+      color: #555;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      padding: 7px 0;
+    }
+
+    .details-btn:hover { color: #2d6a5f; }
+
+    /* ===== КАРТОЧКИ ПРОСТРАНСТВ ===== */
+    .space-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e8e8e8;
+      margin-bottom: 20px;
+    }
+
+    .space-photos {
+      position: relative;
+      height: 180px;
+      display: flex;
+    }
+
+    .space-main-photo {
+      width: 50%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .space-main-placeholder {
+      width: 50%;
+      height: 100%;
+      background: linear-gradient(135deg, #1a4a42, #2d6a5f);
+    }
+
+    .space-side-photos {
+      width: 50%;
+      display: flex;
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .space-side-photo {
+      width: 50%;
+      height: 50%;
+      object-fit: cover;
+    }
+
+    .space-side-placeholder {
+      width: 50%;
+      height: 50%;
+    }
+
+    .space-side-placeholder:nth-child(1) { background: #4a9088; }
+    .space-side-placeholder:nth-child(2) { background: #3a7870; }
+    .space-side-placeholder:nth-child(3) { background: #5aab9f; }
+    .space-side-placeholder:nth-child(4) { background: #2d6a5f; }
+
+    .space-photo-tags {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .space-photo-tag {
+      background: rgba(255,255,255,0.9);
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #333;
+    }
+
+    .space-name-overlay {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+    }
+
+    .space-slots {
+      padding: 14px 16px;
+    }
+
+    .slots-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .slot {
+      background: #f0f0f0;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      color: #444;
+      transition: background 0.15s;
+    }
+
+    .slot:hover { background: #ddd; }
+    .slot.active { background: #2d6a5f; color: #fff; }
+
+    .space-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      padding: 0 16px 14px;
+    }
+
+    .book-btn {
+      background: #2d6a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 8px 18px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .book-btn:hover { background: #245850; }
+
+    .more-btn {
+      background: none;
+      border: none;
+      color: #555;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ===== ПРАВАЯ КОЛОНКА ===== */
+    .right-col {
+      width: 280px;
+      flex-shrink: 0;
+    }
+
+    /* ===== КАЛЕНДАРЬ ===== */
+    .calendar {
+      background: #fff;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+      border: 1px solid #e8e8e8;
+    }
+
+    .cal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .cal-title {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .cal-nav {
+      background: none;
+      border: none;
+      color: #2d6a5f;
+      cursor: pointer;
+      font-size: 16px;
+      padding: 2px 6px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+      text-align: center;
+    }
+
+    .cal-day-name {
+      font-size: 11px;
+      color: #999;
+      padding: 4px 0 6px;
+      font-weight: 500;
+    }
+
+    .cal-day {
+      font-size: 13px;
+      padding: 5px 2px;
+      border-radius: 50%;
+      cursor: pointer;
+      color: #333;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+    }
+
+    .cal-day:hover { background: #f0f0f0; }
+    .cal-day.today { background: #2d6a5f; color: #fff; }
+    .cal-day.other { color: #ccc; }
+    .cal-day.weekend { color: #e53e3e; }
+    .cal-day.today.weekend { background: #2d6a5f; color: #fff; }
+
+    /* ===== АКТИВНЫЕ ПРИГЛАШЕНИЯ ===== */
+    .invites-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .invite-card {
+      background: #fff;
+      border: 1px solid #e8e8e8;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .invite-name {
+      font-size: 14px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .invite-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .invite-tag {
+      background: #2d6a5f;
+      color: #fff;
+      border-radius: 4px;
+      padding: 3px 10px;
+      font-size: 12px;
+    }
+
+    .invite-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .invite-accept {
+      background: #2d6a5f;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .invite-decline {
+      background: none;
+      border: 1px solid #ddd;
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      color: #555;
+    }
+
+    /* ===== МОДАЛКИ ===== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+    }
+
+    .modal {
+      background: #f5f5f5;
+      border-radius: 14px;
+      padding: 28px;
+      width: 460px;
+      max-width: 95vw;
+    }
+
+    .modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+
+    .modal-label {
+      font-size: 13px;
+      color: #555;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .modal-select {
+      width: 100%;
+      background: #fff;
+      border: none;
+      border-bottom: 1px solid #ccc;
+      padding: 8px 0;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: #999;
+      outline: none;
+      margin-bottom: 20px;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .modal-input {
+      width: 100%;
+      background: #fff;
+      border: none;
+      border-bottom: 1px solid #ccc;
+      padding: 8px 0;
+      font-size: 15px;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+      outline: none;
+      margin-bottom: 20px;
+    }
+
+    .modal-input::placeholder { color: #aaa; }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .modal-slot {
+      background: #e8e8e8;
+      border: none;
+      border-radius: 6px;
+      padding: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+      transition: background 0.15s;
+    }
+
+    .modal-slot:hover { background: #d0d0d0; }
+    .modal-slot.active { background: #2d6a5f; color: #fff; }
+
+    .responsible-wrap {
+      margin-bottom: 20px;
+    }
+
+    .responsible-tags {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 8px;
+    }
+
+    .resp-tag {
+      background: #2d6a5f;
+      color: #fff;
+      border-radius: 4px;
+      padding: 4px 10px;
+      font-size: 13px;
+    }
+
+    .add-person-btn {
+      background: none;
+      border: none;
+      color: #2d6a5f;
+      font-size: 18px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .modal-comment {
+      width: 100%;
+      background: none;
+      border: none;
+      border-bottom: 1px solid #ccc;
+      padding: 8px 0;
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+      outline: none;
+      margin-bottom: 24px;
+    }
+
+    .modal-comment::placeholder { color: #aaa; }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+    }
+
+    .modal-submit {
+      flex: 1;
+      background: #2d6a5f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .modal-submit:hover { background: #245850; }
+
+    .modal-cancel {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 14px 20px;
+      font-size: 15px;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      color: #333;
+    }
+
+    /* ===== ОШИБКА ===== */
+    .error-modal {
+      background: #f5f5f5;
+      border-radius: 14px;
+      padding: 32px 28px;
+      width: 380px;
+      text-align: center;
+    }
+
+    .error-modal h2 {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .error-modal p {
+      font-size: 14px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .error-modal button {
+      background: #2d6a5f;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* ===== КАРТОЧКИ АППАРАТУРЫ ===== */
+    .equipment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .equip-card {
+      background: #fff;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid #e8e8e8;
+    }
+
+    .equip-img {
+      width: 100%;
+      height: 120px;
+      background: linear-gradient(135deg, #1a4a42, #4a9088);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 36px;
+    }
+
+    .equip-body {
+      padding: 12px;
+    }
+
+    .equip-name {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .equip-desc {
+      font-size: 12px;
+      color: #777;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-brand">
+      <div class="hero-icon">✏️</div>
+      <div>
+        <div class="hero-brand-name">СБР</div>
+      </div>
+      <div class="hero-brand-sub">Сервис бронирования<br>ресурсов</div>
+    </div>
+    <div class="hero-btns">
+      <button class="hero-btn" @click="showLogin = true">Вход</button>
+      <button class="hero-btn">Регистрация</button>
+    </div>
+    <div class="hero-desc">
+      Рыбатекст используется дизайнерами, проектировщиками и фронтендерами,
+      когда нужно быстро заполнить макеты или прототипы содержимым. Это
+      тестовый контент, который не должен нести никакого смысла, лишь показать
+      наличие самого текста или продемонстрировать типографику в деле.
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="navbar">
+    <div class="nav-logo">✏️</div>
+    <div class="nav-tabs">
+      <button class="nav-tab" :class="{ active: tab === 'equipment' }" @click="tab = 'equipment'">Аппаратура</button>
+      <button class="nav-tab" :class="{ active: tab === 'people' }"    @click="tab = 'people'">Люди</button>
+      <button class="nav-tab" :class="{ active: tab === 'spaces' }"    @click="tab = 'spaces'">Пространство</button>
+      <button class="nav-tab" :class="{ active: tab === 'profile' }"   @click="tab = 'profile'">Профиль</button>
+    </div>
+    <div class="nav-right">
+      <div class="nav-avatar" @click="profileOpen = !profileOpen">👤</div>
+      <div class="profile-dropdown" v-if="profileOpen">
+        <div class="name">Иван Иванов ⚙️</div>
+        <div class="email">example@yandex.ru</div>
+        <button class="logout-btn" @click="profileOpen = false">Выход</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ЛЕВАЯ КОЛОНКА -->
+    <div class="left-col">
+
+      <!-- ЛЮДИ -->
+      <template v-if="tab === 'people'">
+        <div class="toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input v-model="search" placeholder="Поиск" />
+          </div>
+          <span style="font-size: 18px; color: #888;">⇅</span>
+          <select class="sort-select">
+            <option>По алфавиту</option>
+            <option>По рейтингу</option>
+          </select>
+          <button class="add-btn" @click="showNewEvent = true">
+            Добавить <span style="font-size: 18px;">+</span>
+          </button>
+        </div>
+
+        <div class="people-grid">
+          <div class="person-card" v-for="p in filteredPeople" :key="p.id">
+            <div class="person-photo-placeholder"></div>
+            <div class="person-body">
+              <div class="person-tag">{{ p.role }}</div>
+              <div class="person-name">{{ p.name }}</div>
+              <div class="person-desc">{{ p.desc }}</div>
+              <div class="person-actions">
+                <button class="invite-btn" @click="openBooking(p)">Пригласить</button>
+                <button class="details-btn">Подробнее</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ПРОСТРАНСТВА -->
+      <template v-if="tab === 'spaces'">
+        <div class="space-card" v-for="s in spaces" :key="s.id">
+          <div class="space-photos">
+            <div class="space-main-placeholder"></div>
+            <div class="space-side-photos">
+              <div class="space-side-placeholder"></div>
+              <div class="space-side-placeholder"></div>
+              <div class="space-side-placeholder"></div>
+              <div class="space-side-placeholder"></div>
+            </div>
+            <div class="space-photo-tags">
+              <span class="space-photo-tag">Фото</span>
+              <span class="space-photo-tag">Информация</span>
+            </div>
+            <div class="space-name-overlay">{{ s.name }}</div>
+          </div>
+          <div class="space-slots">
+            <div class="slots-row">
+              <button
+                v-for="slot in s.slots.slice(0, 7)"
+                :key="slot"
+                class="slot"
+                :class="{ active: s.selectedSlots.includes(slot) }"
+                @click="toggleSlot(s, slot)"
+              >{{ slot }}</button>
+            </div>
+            <div class="slots-row">
+              <button
+                v-for="slot in s.slots.slice(7)"
+                :key="slot"
+                class="slot"
+                :class="{ active: s.selectedSlots.includes(slot) }"
+                @click="toggleSlot(s, slot)"
+              >{{ slot }}</button>
+            </div>
+          </div>
+          <div class="space-card-actions">
+            <button class="book-btn" @click="openBooking(s)">Забронировать</button>
+            <button class="more-btn">Подробнее</button>
+          </div>
+        </div>
+      </template>
+
+      <!-- АППАРАТУРА -->
+      <template v-if="tab === 'equipment'">
+        <div class="toolbar">
+          <div class="search-box">
+            <span>🔍</span>
+            <input placeholder="Поиск" />
+          </div>
+          <button class="add-btn" @click="showNewEvent = true">
+            Добавить <span style="font-size: 18px;">+</span>
+          </button>
+        </div>
+        <div class="equipment-grid">
+          <div class="equip-card" v-for="e in equipment" :key="e.id">
+            <div class="equip-img">{{ e.icon }}</div>
+            <div class="equip-body">
+              <div class="person-tag">{{ e.tag }}</div>
+              <div class="equip-name">{{ e.name }}</div>
+              <div class="equip-desc">{{ e.desc }}</div>
+              <div class="person-actions">
+                <button class="invite-btn" @click="openBooking(e)">Забронировать</button>
+                <button class="details-btn">Подробнее</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+
+      <!-- ПРОФИЛЬ -->
+      <template v-if="tab === 'profile'">
+        <div style="background: #fff; border-radius: 10px; padding: 28px; border: 1px solid #e8e8e8; max-width: 500px;">
+          <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 20px;">
+            <div style="width: 64px; height: 64px; border-radius: 50%; background: #2d6a5f; display: flex; align-items: center; justify-content: center; font-size: 28px; color: #fff;">👤</div>
+            <div>
+              <div style="font-size: 20px; font-weight: 700;">Иван Иванов</div>
+              <div style="color: #888; font-size: 14px;">example@yandex.ru</div>
+            </div>
+          </div>
+          <button class="book-btn" style="width: 100%;" @click="tab = 'people'">Вернуться к ресурсам</button>
+        </div>
+      </template>
+
+    </div>
+
+    <!-- ПРАВАЯ КОЛОНКА -->
+    <div class="right-col">
+
+      <!-- КАЛЕНДАРЬ -->
+      <div class="calendar">
+        <div class="cal-header">
+          <div class="cal-title">{{ calMonthName }} {{ calYear }}</div>
+          <div>
+            <button class="cal-nav" @click="prevMonth">‹</button>
+            <button class="cal-nav" @click="nextMonth">›</button>
+          </div>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day-name" v-for="d in ['Пн','Вт','Ср','Чт','Пт','Сб','Вс']" :key="d">{{ d }}</div>
+          <div
+            v-for="(d, i) in calDays"
+            :key="i"
+            class="cal-day"
+            :class="{
+              'other': d.other,
+              'today': d.isToday,
+              'weekend': d.isWeekend && !d.other
+            }"
+          >{{ d.day }}</div>
+        </div>
+      </div>
+
+      <!-- АКТИВНЫЕ ПРИГЛАШЕНИЯ -->
+      <div class="invites-title">Активные приглашения</div>
+      <div class="invite-card" v-for="inv in invites" :key="inv.id">
+        <div class="invite-name">{{ inv.name }}</div>
+        <div class="invite-tags">
+          <span class="invite-tag">{{ inv.time }}</span>
+          <span class="invite-tag">{{ inv.person }}</span>
+          <span class="invite-tag">{{ inv.role }}</span>
+        </div>
+        <div class="invite-actions">
+          <button class="invite-accept">Подробнее</button>
+          <button class="invite-decline">Отклонить</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- МОДАЛКА БРОНИРОВАНИЕ -->
+  <div class="modal-overlay" v-if="showBooking" @click.self="showBooking = false">
+    <div class="modal">
+      <h2>Бронирование</h2>
+
+      <label class="modal-label">Мероприятие</label>
+      <select class="modal-select" v-model="bookingForm.event">
+        <option value="" disabled>Выберите мероприятие</option>
+        <option>Съёмки в первомайском</option>
+        <option>Конференция ИРНИТУ</option>
+        <option>Встреча команды</option>
+      </select>
+
+      <label class="modal-label">Выберите время мероприятия</label>
+      <div class="slots-grid">
+        <button
+          v-for="slot in timeSlots"
+          :key="slot"
+          class="modal-slot"
+          :class="{ active: bookingForm.slots.includes(slot) }"
+          @click="toggleModalSlot(slot)"
+        >{{ slot }}</button>
+      </div>
+
+      <label class="modal-label">Ответственные лица</label>
+      <div class="responsible-wrap">
+        <div class="responsible-tags">
+          <span class="resp-tag" v-for="r in bookingForm.responsible" :key="r">{{ r }}</span>
+          <button class="add-person-btn">+</button>
+        </div>
+      </div>
+
+      <label class="modal-label">Дополнительная информация</label>
+      <input class="modal-comment" placeholder="Добавить комментарий" v-model="bookingForm.comment" />
+
+      <div class="modal-actions">
+        <button class="modal-submit" @click="submitBooking">Забронировать</button>
+        <button class="modal-cancel" @click="showBooking = false">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА НОВОЕ МЕРОПРИЯТИЕ -->
+  <div class="modal-overlay" v-if="showNewEvent" @click.self="showNewEvent = false">
+    <div class="modal">
+      <h2>Новое мероприятие</h2>
+
+      <label class="modal-label">Название</label>
+      <input class="modal-input" placeholder="Введите название мероприятия" v-model="newEventForm.name" />
+
+      <label class="modal-label">Выберите время мероприятия</label>
+      <div class="slots-grid">
+        <button
+          v-for="slot in timeSlots"
+          :key="slot"
+          class="modal-slot"
+          :class="{ active: newEventForm.slots.includes(slot) }"
+          @click="toggleNewSlot(slot)"
+        >{{ slot }}</button>
+      </div>
+
+      <label class="modal-label">Ответственные лица</label>
+      <div class="responsible-wrap">
+        <div class="responsible-tags">
+          <span class="resp-tag" v-for="r in newEventForm.responsible" :key="r">{{ r }}</span>
+          <button class="add-person-btn">+</button>
+        </div>
+      </div>
+
+      <label class="modal-label">Дополнительная информация</label>
+      <input class="modal-comment" placeholder="Добавить комментарий" v-model="newEventForm.comment" />
+
+      <div class="modal-actions">
+        <button class="modal-submit" @click="submitNewEvent">Забронировать</button>
+        <button class="modal-cancel" @click="showNewEvent = false">Отмена</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ОШИБКА -->
+  <div class="modal-overlay" v-if="showError" @click.self="showError = false">
+    <div class="error-modal">
+      <h2>Ошибка</h2>
+      <p>Неверный запрос. Обратитесь в техподдержку</p>
+      <button @click="showError = false">Принять</button>
+    </div>
+  </div>
+
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+<script>
+const { createApp, ref, computed } = Vue
+
+createApp({
+  setup() {
+    const tab         = ref('people')
+    const search      = ref('')
+    const profileOpen = ref(false)
+    const showBooking  = ref(false)
+    const showNewEvent = ref(false)
+    const showError    = ref(false)
+
+    // ===== ЛЮДИ =====
+    const people = ref([
+      { id: 1, name: 'Иван Иванов',        role: 'Фотограф', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 2, name: 'Анастасия Ремогузина', role: 'Фотограф', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 3, name: 'Иван Иванов',        role: 'Фотограф', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 4, name: 'Анастасия Ремогузина', role: 'Фотограф', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 5, name: 'Иван Иванов',        role: 'Видеограф', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 6, name: 'Анастасия Ремогузина', role: 'Видеограф', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 7, name: 'Иван Иванов',        role: 'Оператор', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+      { id: 8, name: 'Анастасия Ремогузина', role: 'Оператор', desc: 'Высококачественная видеосъёмка и аэросъёмка: доступные цены, профессиональное оборудование и о...' },
+    ])
+
+    const filteredPeople = computed(() =>
+      people.value.filter(p =>
+        p.name.toLowerCase().includes(search.value.toLowerCase())
+      )
+    )
+
+    // ===== ПРОСТРАНСТВА =====
+    const allSlots = ['08.00 - 09.00','09.00 - 10.00','10.00 - 11.00','11.00 - 12.00','12.00 - 13.00','13.00 - 14.00','14.00 - 15.00','15.00 - 16.00','16.00 - 17.00','17.00 - 18.00','18.00 - 19.00','19.00 - 20.00']
+
+    const spaces = ref([
+      { id: 1, name: 'Коворкинг ИРНИТУ',    slots: allSlots, selectedSlots: ['10.00 - 11.00','11.00 - 12.00','13.00 - 14.00'] },
+      { id: 2, name: 'Переговорная ИРНИТУ', slots: allSlots, selectedSlots: ['10.00 - 11.00','11.00 - 12.00','13.00 - 14.00'] },
+    ])
+
+    function toggleSlot(space, slot) {
+      const idx = space.selectedSlots.indexOf(slot)
+      if (idx === -1) space.selectedSlots.push(slot)
+      else space.selectedSlots.splice(idx, 1)
+    }
+
+    // ===== АППАРАТУРА =====
+    const equipment = ref([
+      { id: 1, name: 'Canon EOS R5',      icon: '📷', tag: 'Фотоаппарат', desc: 'Профессиональная полнокадровая камера' },
+      { id: 2, name: 'DJI Mavic 3 Pro',   icon: '🚁', tag: 'Дрон',         desc: 'Квадрокоптер с камерой 4/3 Hasselblad' },
+      { id: 3, name: 'Sony A7 IV',         icon: '📸', tag: 'Фотоаппарат', desc: 'Универсальная гибридная камера Sony' },
+      { id: 4, name: 'Proaim стедикам',    icon: '🎬', tag: 'Оборудование', desc: 'Профессиональная система стабилизации' },
+    ])
+
+    // ===== БРОНИРОВАНИЕ =====
+    const timeSlots = ['08.00 - 09.00','09.00 - 10.00','10.00 - 11.00','11.00 - 12.00','12.00 - 13.00','13.00 - 14.00','14.00 - 15.00','15.00 - 16.00','16.00 - 17.00','17.00 - 18.00','18.00 - 19.00','19.00 - 20.00']
+
+    const bookingForm = ref({ event: '', slots: [], responsible: ['Иван Иванов', 'Елена Иванова'], comment: '' })
+    const newEventForm = ref({ name: '', slots: [], responsible: ['Иван Иванов', 'Елена Иванова'], comment: '' })
+
+    function openBooking(item) {
+      bookingForm.value = { event: '', slots: [], responsible: ['Иван Иванов', 'Елена Иванова'], comment: '' }
+      showBooking.value = true
+    }
+
+    function toggleModalSlot(slot) {
+      const idx = bookingForm.value.slots.indexOf(slot)
+      if (idx === -1) bookingForm.value.slots.push(slot)
+      else bookingForm.value.slots.splice(idx, 1)
+    }
+
+    function toggleNewSlot(slot) {
+      const idx = newEventForm.value.slots.indexOf(slot)
+      if (idx === -1) newEventForm.value.slots.push(slot)
+      else newEventForm.value.slots.splice(idx, 1)
+    }
+
+    function submitBooking() {
+      if (!bookingForm.value.event || !bookingForm.value.slots.length) {
+        showBooking.value = false
+        showError.value = true
+        return
+      }
+      alert('Забронировано!')
+      showBooking.value = false
+    }
+
+    function submitNewEvent() {
+      if (!newEventForm.value.name || !newEventForm.value.slots.length) {
+        showNewEvent.value = false
+        showError.value = true
+        return
+      }
+      alert('Мероприятие создано!')
+      showNewEvent.value = false
+    }
+
+    // ===== ПРИГЛАШЕНИЯ =====
+    const invites = ref([
+      { id: 1, name: 'Съёмки в первомайском', time: '10.00 - 12.00', person: 'Иванов И. В.', role: 'Фотограф' },
+      { id: 2, name: 'Съёмки в первомайском', time: '10.00 - 12.00', person: 'Иванов И. В.', role: 'Фотограф' },
+    ])
+
+    // ===== КАЛЕНДАРЬ =====
+    const calMonth = ref(11) // декабрь (0-based)
+    const calYear  = ref(2023)
+
+    const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь']
+
+    const calMonthName = computed(() => monthNames[calMonth.value])
+
+    function prevMonth() {
+      if (calMonth.value === 0) { calMonth.value = 11; calYear.value-- }
+      else calMonth.value--
+    }
+
+    function nextMonth() {
+      if (calMonth.value === 11) { calMonth.value = 0; calYear.value++ }
+      else calMonth.value++
+    }
+
+    const calDays = computed(() => {
+      const days = []
+      const first = new Date(calYear.value, calMonth.value, 1)
+      // getDay(): 0=вс, 1=пн... нам нужно пн=0
+      let startDow = first.getDay()
+      if (startDow === 0) startDow = 7
+      startDow-- // теперь 0=пн
+
+      // дни предыдущего месяца
+      const prevMonthDays = new Date(calYear.value, calMonth.value, 0).getDate()
+      for (let i = startDow - 1; i >= 0; i--) {
+        days.push({ day: prevMonthDays - i, other: true })
+      }
+
+      // дни текущего месяца
+      const daysInMonth = new Date(calYear.value, calMonth.value + 1, 0).getDate()
+      const today = new Date()
+      for (let d = 1; d <= daysInMonth; d++) {
+        const date = new Date(calYear.value, calMonth.value, d)
+        const dow  = date.getDay() // 0=вс, 6=сб
+        days.push({
+          day: d,
+          other: false,
+          isToday: d === today.getDate() && calMonth.value === today.getMonth() && calYear.value === today.getFullYear(),
+          isWeekend: dow === 0 || dow === 6
+        })
+      }
+
+      // дни следующего месяца
+      const remaining = 7 - (days.length % 7)
+      if (remaining < 7) {
+        for (let i = 1; i <= remaining; i++) days.push({ day: i, other: true })
+      }
+
+      return days
+    })
+
+    return {
+      tab, search, profileOpen,
+      showBooking, showNewEvent, showError,
+      people, filteredPeople,
+      spaces, toggleSlot,
+      equipment,
+      timeSlots, bookingForm, newEventForm,
+      openBooking, toggleModalSlot, toggleNewSlot,
+      submitBooking, submitNewEvent,
+      invites,
+      calMonth, calYear, calMonthName, calDays, prevMonth, nextMonth,
+    }
+  }
+}).mount('#app')
+</script>
+</body>
+</html>
